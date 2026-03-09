@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Heartwood Online Price Tracker</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#0f172a;color:white;margin:0;padding:20px}
+.container{max-width:900px;margin:auto}
+h1{text-align:center}
+.card{background:#1e293b;padding:20px;border-radius:10px;margin-bottom:20px}
+input,button{padding:10px;border-radius:6px;border:none}
+input{margin-right:10px}
+button{background:#38bdf8;color:black;font-weight:bold;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{padding:10px;border-bottom:1px solid #334155;text-align:left}
+th{color:#38bdf8}
+.delete{background:#ef4444;color:white}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Heartwood Online Market Tracker</h1>
+
+<div class="card">
+<h3>Add Item Price</h3>
+<input id="item" placeholder="Item Name" />
+<input id="price" placeholder="Price" type="number" />
+<input id="server" placeholder="Server (optional)" />
+<button onclick="addItem()">Add</button>
+</div>
+
+<div class="card">
+<h3>Market Prices</h3>
+<table id="table">
+<thead>
+<tr>
+<th>Item</th>
+<th>Price</th>
+<th>Server</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem('heartwoodPrices') || '[]');
+
+function save(){
+localStorage.setItem('heartwoodPrices', JSON.stringify(data));
+render();
+}
+
+function addItem(){
+let item = document.getElementById('item').value;
+let price = document.getElementById('price').value;
+let server = document.getElementById('server').value;
+
+if(!item || !price) return alert('Enter item and price');
+
+ data.push({item, price, server});
+
+ document.getElementById('item').value='';
+ document.getElementById('price').value='';
+ document.getElementById('server').value='';
+
+ save();
+}
+
+function remove(index){
+ data.splice(index,1);
+ save();
+}
+
+function render(){
+ let tbody = document.querySelector('#table tbody');
+ tbody.innerHTML='';
+
+ data.forEach((row,i)=>{
+ let tr=document.createElement('tr');
+ tr.innerHTML=`
+ <td>${row.item}</td>
+ <td>${row.price}</td>
+ <td>${row.server||'-'}</td>
+ <td><button class='delete' onclick='remove(${i})'>Delete</button></td>
+ `;
+ tbody.appendChild(tr);
+ });
+}
+
+render();
+</script>
+
+</body>
+</html>
